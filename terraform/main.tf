@@ -42,10 +42,10 @@ resource "aws_security_group" "app" {
     protocol    = "tcp"
     cidr_blocks = [var.my_ip]
   }
-  ingress {
-    description = "HTTP"
-    from_port   = 80
-    to_port     = 80
+    ingress {
+    description = "App via Nginx"
+    from_port   = 8080
+    to_port     = 8080
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
