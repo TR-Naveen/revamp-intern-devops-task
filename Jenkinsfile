@@ -128,26 +128,25 @@ pipeline {
             }
         }
 
-        stage('Push to ECR') {
-    when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
-    steps {
-        withCredentials([usernamePassword(credentialsId: 'aws-creds',
-                         usernameVariable: 'AWS_ACCESS_KEY_ID',
-                         passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
-            sh '''
-                set -eu
-                aws ecr get-login-password --region "$AWS_REGION" \
-                    | docker login --username AWS --password-stdin "$REGISTRY_HOST"
-                for svc in $SERVICES; do
-                    docker push "${REGISTRY}$svc:$IMAGE_TAG"
-                    docker push "${REGISTRY}$svc:latest"
-                done
-            '''
+                stage('Push to ECR') {
+            when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'aws-creds',
+                                 usernameVariable: 'AWS_ACCESS_KEY_ID',
+                                 passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
+                    sh '''
+                        set -eu
+                        aws ecr get-login-password --region "$AWS_REGION" \
+                            | docker login --username AWS --password-stdin "$REGISTRY_HOST"
+                        for svc in $SERVICES; do
+                            docker push "${REGISTRY}$svc:$IMAGE_TAG"
+                            docker push "${REGISTRY}$svc:latest"
+                        done
+                    '''
+                }
+            }
         }
-    }
-}
-        }
-
+    
         stage('Deploy to EC2') {
             when { expression { env.IS_DEPLOY_BRANCH == 'true' } }
             steps {
